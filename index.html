@@ -4,9 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Beyond the Answer</title>
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-  <h1>Beyond the Answer</h1>
-  <p>BET 360 project draft.</p>
+  <header class="wrap"><div class="masthead"><span class="brand">BEYOND THE ANSWER</span></div></header>
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-tab="evidence" aria-selected="true">Research &amp; design</button>
+    <button class="tab" data-tab="school" aria-selected="false">The wider solution</button>
+    <button class="tab" data-tab="demo" aria-selected="false">Classroom demo</button>
+  </nav>
+  <main id="main" class="wrap">
+    <section id="evidence"><h2>Research draft</h2><p id="hmw"></p><ol id="references" class="references"></ol></section>
+    <section id="school" hidden><h2>School section (TODO)</h2></section>
+    <section id="demo" hidden><p>Demo coming next.</p></section>
+  </main>
+  <script src="assets/references.js"></script>
+  <script src="assets/site.js"></script>
 </body>
 </html>
