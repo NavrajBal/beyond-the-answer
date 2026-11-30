@@ -29,5 +29,82 @@ const planLabels={learners:'Students in the class',follow:'Students needing foll
 
 function planValues(){const v={};for(const k of Object.keys(defaults)){const el=$(k),num=Number(el.value);v[k]=Number.isFinite(num)?Math.min(Number(el.max),Math.max(Number(el.min),num)):defaults[k];}v.learners=Math.round(v.learners);v.follow=Math.min(v.learners,Math.round(v.follow));v.records=Math.min(v.learners,Math.round(v.records));v.group=Math.round(v.group);return v;}
 function computePlan(v){const groups=Math.ceil(v.follow/v.group),review=v.records*v.review,support=groups*v.session,total=v.prep+review+support+v.delayed;return{groups,review,support,total,gap:total-v.budget};}
+function capacity(){const n=Number($('learners').value);if(Number.isFinite(n)&&n>=1&&n<=50){$('records').max=Math.round(n);if(Number($('records').value)>Math.round(n))$('records').value=Math.round(n);
 
-// school planner coming next
+$('follow').max=Math.round(n);if(Number($('follow').value)>Math.round(n))$('follow').value=Math.round(n);}const bad=Object.keys(defaults).filter(k=>!$(k).checkValidity()||$(k).value==='');if(bad.length){$('capacity').innerHTML='<h3>Check the planning inputs</h3><p>Use values within the stated field ranges. A plan will be calculated once the inputs are valid.</p>';
+
+$('download-plan').disabled=true;return '';} $('download-plan').disabled=false;
+
+const v=planValues();
+
+$('follow').max=v.learners;if(Number($('follow').value)>v.learners)$('follow').value=v.learners;
+
+const p=computePlan(v),over=p.gap>0,access=$('access-plan').value,data=$('data-plan').value,replacement=$('replacement').value;
+
+let risk=access==='home'?'Home-device requirements conflict with the access goal.':access==='device'?'A device-only route still excludes students who need or prefer a non-AI alternative.':'Equivalent access routes are planned; usability still needs testing.';
+
+let privacy=data==='all'?'A permanent conversation profile exceeds the proposed task-evidence approach. Review necessity, permissions, access and deletion before proceeding.':'Agree access and deletion rules with students and families before collecting real records.';
+
+$('capacity').innerHTML=`<p class="eyebrow">One cycle · One class</p><div class="large-number">${p.total.toFixed(p.total%1?1:0)} <span style="font-size:1.1rem">minutes needed</span></div><div class="bar" aria-hidden="true"><span style="width:${v.budget?Math.min(100,p.total/v.budget*100):100}%;background:${over?'#b13b23':'#173c34'}"></span></div><p class="capacity-status ${over?'over':''}">${over?`${p.gap.toFixed(1)} minutes exceed the time available.`:`${(-p.gap).toFixed(1)} minutes remain within the plan.`}</p><div class="calc-row"><span>Material and access preparation</span><strong>${v.prep} min</strong></div><div class="calc-row"><span>${v.records} selected explanations × ${v.review} min</span><strong>${p.review} min</strong></div><div class="calc-row"><span>${p.groups} groups × ${v.session} min</span><strong>${p.support} min</strong></div><div class="calc-row"><span>Delayed check and review</span><strong>${v.delayed} min</strong></div><p style="margin-top:18px">${over?'The plan exceeds existing capacity. Reuse suitable materials, narrow the task or reduce the pilot’s scope. Do not remove needed follow-up just to make the numbers fit.':'The calculation fits this time limit. Confirm the work being replaced and check actual workload; this does not establish teaching effectiveness or coverage of every need.'}</p><h3>Work being replaced</h3><p>${replacement==='none'?'Nothing identified. A positive time balance is not enough: name the existing task or marking that this replaces before trying the routine.':replacement==='marking'?'Some completion-only marking would be replaced. Confirm that required assessment and useful feedback are preserved.':'Part of a routine practice lesson would be replaced. Confirm that essential practice and accommodations remain.'}</p><p class="small">${v.records<v.learners?'Sampling is selected. Rotate coverage and review help requests; missing work is not evidence of understanding.':'All explanations are included in this cycle.'}</p><h3>Access decision</h3><p>${risk}</p><h3>Data decision</h3><p>${privacy}</p><p class="small">Formula: preparation + selected explanations × review time + ceiling(follow-up students ÷ group size) × group time + delayed check. All activities are counted in staff minutes. Concurrent staffing and other duties are not modelled.</p>`;
+ return `BEYOND THE ANSWER: SCHOOL PLAN\nIllustrative assumptions, not measured staffing requirements.\n${Object.entries(v).map(([k,x])=>planLabels[k]+': '+x).join('\n')}\nGroups: ${p.groups}\nTotal staff minutes: ${p.total}\nExisting minutes available: ${v.budget}\nMinutes over capacity: ${Math.max(0,p.gap)}\nWork replaced: ${{none:'Nothing identified yet',marking:'Some completion-only marking',practice:'Part of a routine practice lesson'}[replacement]}\nAccess: ${risk}\nData: ${privacy}\n\nNamed school lead: __________________\nAccess and data review date: __________________\nPause if access/privacy issues remain unresolved, follow-up is repeatedly missed, or work exceeds agreed existing time.\nCompare the same materials, routine and teacher time without AI. Evaluate delayed understanding, access and actual workload; activity counts alone are insufficient.\nNo extra staffing, time saving or learning outcomes are assumed. Sampling must rotate and include help requests.`;
+}
+Object.keys(defaults).forEach(k=>{$(k).addEventListener('input',capacity);
+
+$(k).addEventListener('change',()=>{const v=planValues();
+
+$(k).value=v[k];capacity();});});
+
+$('access-plan').addEventListener('change',capacity);
+
+$('data-plan').addEventListener('change',capacity);
+
+$('replacement').addEventListener('change',capacity);
+
+$('sample-work').addEventListener('click',()=>{$('records').value=Math.min(planValues().learners,Math.max(8,planValues().follow));capacity();});
+
+$('reuse-work').addEventListener('click',()=>{$('prep').value=5;capacity();});
+
+$('reset-plan').addEventListener('click',()=>{Object.entries(defaults).forEach(([k,v])=>$(k).value=v);
+
+$('access-plan').value='both';
+
+$('data-plan').value='selected';
+
+$('replacement').value='none';capacity();});
+
+$('download-plan').addEventListener('click',()=>{download('beyond-the-answer-school-plan.txt',capacity());
+
+$('plan-status').textContent='Plan downloaded with assumptions and unresolved decisions.';});
+
+const chain=[["Inputs", "Existing routines and shared expectations", "Use approved tools, accessible options and agreed support rules. Identify which task or marking this will replace.", "Existing time may already be committed; a paper route may still need adjustments.", "Check actual access and capacity with students and teachers. Narrow the trial if it cannot fit."], ["Activities", "Plan, attempt, get help and explain", "Students choose a first step, attempt, receive focused support and explain a different task. Reflection and teacher response complete the cycle.", "Checks may be too similar; sampling may miss quieter difficulties; completion may still dominate grading.", "Rotate coverage, prioritise support requests and examine assessment criteria with students."], ["Outputs", "Plans and explanations discussed", "Plans, explanations and reflections are discussed, work is revised and feedback is given. These outputs do not demonstrate improved habits or learning.", "A dashboard may look busy while students wait. Activity counts are not learning outcomes.", "Monitor missed follow-up and response delays across digital and non-AI routes."], ["Outcomes", "Better insight and lasting understanding", "Teachers may interpret difficulties more accurately and adjust lessons; students may explain concepts now and apply them later.", "The routine may help without AI. Immediate success may not last, and completing a plan does not establish self-regulation.", "Compare current practice, the routine without AI and the routine with AI. Evaluate teaching decisions, delayed understanding and accounts of study habits separately."], ["Impact", "Lasting understanding", "Independent understanding develops with guidance available regardless of outside support.", "Better-resourced schools may find the routine easier to sustain.", "Compare differences in workload and access. Continue based on learning evidence, not logins."]];
+
+function showChain(i){document.querySelectorAll('[data-chain]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.chain===i)));
+
+const x=chain[i];
+
+$('mechanism').innerHTML=`<h3>${esc(x[1])}</h3><p>${esc(x[2])}</p><p><strong>What could break:</strong> ${esc(x[3])}</p><p><strong>Feedback and correction:</strong> ${esc(x[4])}</p>`;}
+document.querySelector('.toc-chain').innerHTML=chain.map((x,i)=>`<button data-chain="${i}" aria-pressed="${i===0}" onclick="showChain(${i})"><span>${String(i+1).padStart(2,'0')}</span>${x[0]}</button>`).join('');showChain(0);
+
+const assessmentExamples={"essay": {"title": "Construct an argument in class", "skill": "Clear expression, selecting evidence and reasoning.", "task": "Briefly plan, write a short response within the agreed time limit, then explain one decision. Use unfamiliar material based on what has been taught.", "process": "Review the outline, argument and explanation. Adjust the response method and timing as needed; handwriting speed is not the learning goal.", "replace": "Replace one existing written response. Use a similar response later to see what understanding remains."}, "test": {"title": "Explain and apply without an answer tool", "skill": "Independent use of a concept on a new task.", "task": "Take a short paper test with explanation or application questions, followed by feedback. Keep approved accommodations.", "process": "Ask how the student reached their answer. A correct choice alone is limited evidence; a different task later can check retention.", "replace": "Replace an existing quiz or part of routine marking. Avoid making every practice task a test."}, "project": {"title": "Plan, create, test and explain", "skill": "Applying a concept while practising planning, revision and sequencing.", "task": "Create a demonstration, prototype or model using available school materials. Agree milestones and review progress during class.", "process": "Gather a short plan, materials decision, progress check and explanation of a revision. Observe individual contributions; the final product may hide outside help.", "replace": "Replace an existing project, including a slideshow when a physical demonstration better fits the learning goal. Keep an accessible equivalent and distinguish planning habits from subject achievement."}};
+
+function showAssessment(key){const x=assessmentExamples[key];
+
+document.querySelectorAll('[data-assessment]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.assessment===key)));
+
+$('assessment-example').innerHTML=`<h3>${esc(x.title)}</h3><p><strong>Skill:</strong> ${esc(x.skill)}</p><p><strong>Task:</strong> ${esc(x.task)}</p><p><strong>Evidence:</strong> ${esc(x.process)}</p><p><strong>Fits the routine:</strong> ${esc(x.replace)}</p>`;}
+document.querySelectorAll('[data-assessment]').forEach(b=>b.onclick=()=>showAssessment(b.dataset.assessment));showAssessment('essay');
+
+$('hmw').textContent=PROJECT.hmw;
+
+$('references').innerHTML=[...PROJECT.sources,...PROJECT.course].sort((a,b)=>(a.author+a.date).localeCompare(b.author+b.date)).map(s=>`<li id="ref-${s.id}"><p>${esc(s.author.endsWith('.')?s.author:s.author+'.')} (${esc(s.date)}). ${s.journal?`${esc(s.title)}. <em>${esc(s.journal)}, ${esc(s.volume)}</em>(${esc(s.issue)}), ${s.article?'Article '+esc(s.article):esc(s.pages)}. `:`<em>${esc(s.title)}</em>${s.extra?' '+esc(s.extra):''}${s.title.endsWith('?')&&!s.extra?' ':'. '}${s.publisher?esc(s.publisher)+'. ':''}`}<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a></p>${s.note?`<span class="small">${esc(s.note)}</span>`:''}</li>`).join('');
+
+document.querySelectorAll('a[href^="#ref-"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();switchTab('evidence');
+
+const target=document.getElementById(a.getAttribute('href').slice(1));if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'center'});}}));
+
+let printDetails=[];
+
+window.addEventListener('beforeprint',()=>{printDetails=[...document.querySelectorAll('details')].filter(d=>!d.open);printDetails.forEach(d=>d.open=true);});
+
+window.addEventListener('afterprint',()=>{printDetails.forEach(d=>d.open=false);printDetails=[];});
+capacity();
