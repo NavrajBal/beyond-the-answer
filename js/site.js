@@ -1,4 +1,4 @@
-// Tabs, planning calculator, and demo download bridge
+// Main site — tabs, school planner, references
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // tabs
 function switchTab(id){document.querySelectorAll('[role=tabpanel]').forEach(x=>x.hidden=x.id!==id);document.querySelectorAll('[role=tab]').forEach(x=>{x.setAttribute('aria-selected',String(x.dataset.tab===id));x.tabIndex=x.dataset.tab===id?0:-1;});if(id==='school')capacity();$('tab-'+id).focus();}

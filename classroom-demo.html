@@ -1,16 +1,189 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Beyond the Answer classroom demo</title>
-  <link rel="stylesheet" href="css/demo.css">
-</head>
-<body>
-<header class="app-header"><div class="app-brand"><span class="logo" aria-hidden="true">Ba</span><div><div class="brand-name">Beyond the Answer</div><div class="small">Classroom workspace</div></div><span class="session">Local demo · No accounts</span></div><nav class="roles" role="tablist" aria-label="Classroom role"><button id="role-student" role="tab" aria-selected="true" aria-controls="student" data-role="student">Student</button><button id="role-teacher" role="tab" aria-selected="false" aria-controls="teacher" tabindex="-1" data-role="teacher">Teacher</button></nav></header>
-<main class="app-main"><section id="student" role="tabpanel" aria-labelledby="role-student"><div class="topline"><div><p class="label">Science notebook · Chemistry example</p><h1>Where do the atoms go?</h1><p class="muted">Balance a reaction. Explain it. Try something new.</p></div><span class="pill">Suggested Grades 9–10</span></div><div class="grid"><aside><div class="card notebook"><p class="label">Today’s learning goals</p><h2>Same atoms.<br>New arrangement.</h2><p>Count atoms in a formula. Balance an equation using coefficients. Explain why mass is conserved.</p><p class="small">This chemistry lesson illustrates one tool within an approach intended for use across subjects. Teachers should review its suitability for their students.</p></div><div class="card"><h3>Your teacher’s instructions</h3><p id="assignment-note"></p><p class="small" id="assignment-policy"></p><button id="ask-teacher">Ask for teacher help</button><p id="help-request" class="live" role="status"></p><details><summary>Use paper instead</summary><p class="small">Use the same task with a teacher or partner. Keep the same feedback and accessible response options.</p><button id="worksheet">Download worksheet</button></details></div></aside><div><ol class="steps" aria-label="Progress"><li id="step-practice">Practise</li><li id="step-check">Independent check</li><li id="step-feedback">Teacher follow-up</li></ol><div class="card"><p class="label">Before you begin</p><h2>Choose a first step</h2><label for="learning-plan">What will you try, and what help might you need?</label><textarea id="learning-plan" placeholder="For example: count oxygen first, then ask for a hint if the totals differ."></textarea><p class="small">Optional. You can explain this aloud to a teacher. It provides context, not an effort score.</p></div><div id="lesson"></div><div class="card" id="extra-practice"><p class="label">Practice builder</p><h2>A fresh question, same concept</h2><p class="small">Generate a set using checked question templates. Numbers and examples vary within a bounded bank; this demo does not use live AI. First submitted answers appear in the teacher dashboard.</p><div class="controls"><div><label for="practice-concept">Concept</label><select id="practice-concept"><option value="mixed">Mixed review</option><option value="atoms">Counting atoms</option><option value="balance">Balancing equations</option><option value="mass">Conservation of mass</option></select></div><div><label for="practice-count">Set size</label><select id="practice-count"><option value="3">3 questions</option><option value="6">6 questions</option></select></div><button id="generate" class="primary">Generate practice set</button></div><p id="generation-status" class="live" role="status"></p><div id="practice-set"></div><details><summary>Earlier practice</summary><div id="practice-history" class="small">No other sets.</div></details></div><div id="student-followup" class="card"></div></div></div></section>
-<section id="teacher" role="tabpanel" aria-labelledby="role-teacher" hidden><div class="topline"><div><p class="label">Teacher desk · Chemistry example</p><h1>What needs another explanation?</h1><p class="muted">See the evidence, then decide what to revisit.</p></div><button id="refresh-dashboard">Refresh dashboard</button></div><div class="controls" style="margin-bottom:18px"><div><label for="dashboard-data">Dashboard data</label><select id="dashboard-data"><option value="live">This demo learner</option><option value="sample">Illustrative class of 12</option></select></div><p class="small" id="data-note"></p></div><div id="dashboard"></div><div class="split"><div class="card"><h2>Plan the next lesson</h2><p id="planning-note"></p><p id="practice-selection-status" class="live" role="status"></p><div class="controls"><div><label for="teacher-practice-concept">Practice focus</label><select id="teacher-practice-concept"><option value="atoms">Counting atoms</option><option value="balance">Balancing equations</option><option value="mass">Conservation of mass</option><option value="mixed">Mixed review</option></select></div></div><button id="assign-practice" class="primary" style="margin-top:14px">Assign a fresh practice set</button><p class="small" style="margin-top:10px">Three questions are generated in this demo student’s workspace. Fictional class examples are not assigned to real learners.</p></div><div class="card"><h2>Task settings</h2><label for="teacher-instructions">Instructions for the student</label><textarea id="teacher-instructions">Count each element on both sides. Use a hint when needed, then explain a different reaction yourself.</textarea><label for="help-policy">Worked-answer access</label><select id="help-policy"><option value="hints">Hints only</option><option value="worked">After a practice attempt</option><option value="comparison">Before an attempt, for comparison</option></select><div class="actions"><button id="save-settings">Apply settings</button><button id="reset-lesson">Reset demo learner</button></div><p id="settings-status" class="live" role="status"></p><p class="small">Practice feedback remains available. Resetting clears local learning records and exchanges but keeps task settings. Reloading clears the full session.</p></div></div><div id="learning-record" class="card"></div><div id="teacher-followup" class="card"></div></section></main>
-<footer class="app-footer"><p>Prepared guidance, template-generated questions and one browser record. Free-text answers require human review. No live AI, external messaging or learning-effect claims.</p><details><summary>Chemistry sources and limits</summary><p>Original questions apply standard atom counting, equation balancing and conservation principles. Chemistry checked against <a href="https://openstax.org/books/chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations" target="_blank" rel="noopener">OpenStax Chemistry 2e, §4.1</a> and <a href="https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/lesson-1/ch6-l1-activity-sheet-answers.pdf" target="_blank" rel="noopener">American Chemical Society, Chapter 6 Lesson 1 (2023)</a>. Symbolic examples are not instructions to conduct reactions. Correct choices alone do not establish understanding, and these tasks do not measure retention over time.</p></details></footer>
-  <script src="js/demo.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Beyond the Answer classroom demo</title>
+    <link rel="stylesheet" href="css/demo.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="app-brand">
+        <span class="logo" aria-hidden="true">Ba</span>
+        <div>
+          <div class="brand-name">Beyond the Answer</div>
+          <div class="small">Classroom workspace</div>
+        </div>
+        <span class="session">Local demo · No accounts</span>
+      </div>
+      <nav class="roles" role="tablist" aria-label="Classroom role">
+        <button id="role-student" role="tab" aria-selected="true" aria-controls="student" data-role="student">Student</button>
+        <button id="role-teacher" role="tab" aria-selected="false" aria-controls="teacher" tabindex="-1" data-role="teacher">Teacher</button>
+      </nav>
+    </header>
+    <main class="app-main">
+      <section id="student" role="tabpanel" aria-labelledby="role-student">
+        <div class="topline">
+          <div>
+            <p class="label">Science notebook · Chemistry example</p>
+            <h1>Where do the atoms go?</h1>
+            <p class="muted">Balance a reaction. Explain it. Try something new.</p>
+          </div>
+          <span class="pill">Suggested Grades 9–10</span>
+        </div>
+        <div class="grid">
+          <aside>
+            <div class="card notebook">
+              <p class="label">Today’s learning goals</p>
+              <h2>Same atoms.<br>New arrangement.</h2>
+              <p>Count atoms in a formula. Balance an equation using coefficients. Explain why mass is conserved.</p>
+              <p class="small">This chemistry lesson illustrates one tool within an approach intended for use across subjects. Teachers should review its suitability for their students.</p>
+            </div>
+            <div class="card">
+              <h3>Your teacher’s instructions</h3>
+              <p id="assignment-note">
+              </p>
+              <p class="small" id="assignment-policy">
+              </p>
+              <button id="ask-teacher">Ask for teacher help</button>
+              <p id="help-request" class="live" role="status">
+              </p>
+              <details>
+                <summary>Use paper instead</summary>
+                <p class="small">Use the same task with a teacher or partner. Keep the same feedback and accessible response options.</p>
+                <button id="worksheet">Download worksheet</button>
+              </details>
+            </div>
+          </aside>
+          <div>
+            <ol class="steps" aria-label="Progress">
+              <li id="step-practice">Practise</li>
+              <li id="step-check">Independent check</li>
+              <li id="step-feedback">Teacher follow-up</li>
+            </ol>
+            <div class="card">
+              <p class="label">Before you begin</p>
+              <h2>Choose a first step</h2>
+              <label for="learning-plan">What will you try, and what help might you need?</label>
+              <textarea id="learning-plan" placeholder="For example: count oxygen first, then ask for a hint if the totals differ.">
+              </textarea>
+              <p class="small">Optional. You can explain this aloud to a teacher. It provides context, not an effort score.</p>
+            </div>
+            <div id="lesson">
+            </div>
+            <div class="card" id="extra-practice">
+              <p class="label">Practice builder</p>
+              <h2>A fresh question, same concept</h2>
+              <p class="small">Generate a set using checked question templates. Numbers and examples vary within a bounded bank; this demo does not use live AI. First submitted answers appear in the teacher dashboard.</p>
+              <div class="controls">
+                <div>
+                  <label for="practice-concept">Concept</label>
+                  <select id="practice-concept">
+                  <option value="mixed">Mixed review</option>
+                  <option value="atoms">Counting atoms</option>
+                  <option value="balance">Balancing equations</option>
+                  <option value="mass">Conservation of mass</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="practice-count">Set size</label>
+                  <select id="practice-count">
+                  <option value="3">3 questions</option>
+                  <option value="6">6 questions</option>
+                  </select>
+                </div>
+                <button id="generate" class="primary">Generate practice set</button>
+              </div>
+              <p id="generation-status" class="live" role="status">
+              </p>
+              <div id="practice-set">
+              </div>
+              <details>
+                <summary>Earlier practice</summary>
+                <div id="practice-history" class="small">No other sets.</div>
+              </details>
+            </div>
+            <div id="student-followup" class="card">
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="teacher" role="tabpanel" aria-labelledby="role-teacher" hidden>
+        <div class="topline">
+          <div>
+            <p class="label">Teacher desk · Chemistry example</p>
+            <h1>What needs another explanation?</h1>
+            <p class="muted">See the evidence, then decide what to revisit.</p>
+          </div>
+          <button id="refresh-dashboard">Refresh dashboard</button>
+        </div>
+        <div class="controls" style="margin-bottom:18px">
+          <div>
+            <label for="dashboard-data">Dashboard data</label>
+            <select id="dashboard-data">
+            <option value="live">This demo learner</option>
+            <option value="sample">Illustrative class of 12</option>
+            </select>
+          </div>
+          <p class="small" id="data-note">
+          </p>
+        </div>
+        <div id="dashboard">
+        </div>
+        <div class="split">
+          <div class="card">
+            <h2>Plan the next lesson</h2>
+            <p id="planning-note">
+            </p>
+            <p id="practice-selection-status" class="live" role="status">
+            </p>
+            <div class="controls">
+              <div>
+                <label for="teacher-practice-concept">Practice focus</label>
+                <select id="teacher-practice-concept">
+                <option value="atoms">Counting atoms</option>
+                <option value="balance">Balancing equations</option>
+                <option value="mass">Conservation of mass</option>
+                <option value="mixed">Mixed review</option>
+                </select>
+              </div>
+            </div>
+            <button id="assign-practice" class="primary" style="margin-top:14px">Assign a fresh practice set</button>
+            <p class="small" style="margin-top:10px">Three questions are generated in this demo student’s workspace. Fictional class examples are not assigned to real learners.</p>
+          </div>
+          <div class="card">
+            <h2>Task settings</h2>
+            <label for="teacher-instructions">Instructions for the student</label>
+            <textarea id="teacher-instructions">Count each element on both sides. Use a hint when needed, then explain a different reaction yourself.</textarea>
+            <label for="help-policy">Worked-answer access</label>
+            <select id="help-policy">
+            <option value="hints">Hints only</option>
+            <option value="worked">After a practice attempt</option>
+            <option value="comparison">Before an attempt, for comparison</option>
+            </select>
+            <div class="actions">
+              <button id="save-settings">Apply settings</button>
+              <button id="reset-lesson">Reset demo learner</button>
+            </div>
+            <p id="settings-status" class="live" role="status">
+            </p>
+            <p class="small">Practice feedback remains available. Resetting clears local learning records and exchanges but keeps task settings. Reloading clears the full session.</p>
+          </div>
+        </div>
+        <div id="learning-record" class="card">
+        </div>
+        <div id="teacher-followup" class="card">
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer">
+      <p>Prepared guidance, template-generated questions and one browser record. Free-text answers require human review. No live AI, external messaging or learning-effect claims.</p>
+      <details>
+        <summary>Chemistry sources and limits</summary>
+        <p>Original questions apply standard atom counting, equation balancing and conservation principles. Chemistry checked against <a href="https://openstax.org/books/chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations" target="_blank" rel="noopener">OpenStax Chemistry 2e, §4.1</a> and <a href="https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/lesson-1/ch6-l1-activity-sheet-answers.pdf" target="_blank" rel="noopener">American Chemical Society, Chapter 6 Lesson 1 (2023)</a>. Symbolic examples are not instructions to conduct reactions. Correct choices alone do not establish understanding, and these tasks do not measure retention over time.</p>
+      </details>
+    </footer>
+    <script src="js/demo.js">
+    </script>
+  </body>
 </html>
