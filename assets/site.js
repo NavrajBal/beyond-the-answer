@@ -21,7 +21,7 @@ $('expand-demo').setAttribute('aria-pressed',String(tall));
 $('expand-demo').textContent=tall?'Standard height':'Taller view';};
 
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-window.addEventListener('message',event=>{const d=event.data;if(event.source!==$('classroom-frame').contentWindow||!d||d.type!=='beyond-the-answer-download'||!['chemistry-learning-record.txt','chemistry-worksheet.txt'].includes(d.name)||typeof d.text!=='string'||d.text.length>1000000)return;download(d.name,d.text);});
+window.addEventListener('message',event=>{const d=event.data;if(event.source!==$('classroom-frame').contentWindow||!d||d.type!=='learning-in-view-download'||!['chemistry-learning-record.txt','chemistry-worksheet.txt'].includes(d.name)||typeof d.text!=='string'||d.text.length>1000000)return;download(d.name,d.text);});
 
 const defaults={learners:24,follow:8,records:24,review:1,prep:15,group:4,session:10,delayed:10,budget:45};
 
